@@ -1,31 +1,28 @@
 # Offline Bank Statement Analyzer — Showcase
 
-A **100% offline** multi-bank statement parser, mathematical balance-chain reconciler, double-counting filter, and loopback-locked local-LLM (`localhost`) analytics workspace (**Python**, **Streamlit**, **SQLite**).
+A **100% offline** desktop dashboard built for personal use to parse multi-bank statements locally, verify row-by-row balance totals, filter out double-counted internal transfers, and query spending summaries through a local LLM (`localhost`).
 
-### 1. Multi-Bank Reconciliation & Double-Counting Protection
+### 1. Multi-Bank Balance Check & Transfer Filtering
 *(Demonstration below uses 100% synthetic generated statements)*
 
 ![Statement Reconciliation Demo](docs/finans_demo.gif)
 
-### 2. Privacy-Locked Local AI (`localhost` Ollama / LM Studio) Analysis
+### 2. Local AI (`localhost` Ollama / LM Studio) Spending Q&A
 
 ![Local AI Analysis Demo](docs/finans_local_ai_demo.gif)
 
 ---
 
-## Problem & Engineering Design
+## Why I Built It
 
-Checking-account and credit-card statements arrive in inconsistent formats (`PDF`, `XLSX`, HTML-disguised `.xls`, `;`-delimited Windows-1254 `CSV`) and routinely inflate total spending due to inter-account transfers and credit-card bill payments. Rather than uploading financial records to cloud aggregators, this system processes everything locally and verifies its own parsing accuracy:
+Bank and credit-card statements come in inconsistent formats (`PDF`, `XLSX`, `.xls`, `CSV`) and usually inflate monthly spending totals because inter-account transfers (`FAST/EFT/virman`) and credit-card bill payments get counted twice. Since I did not want to upload personal financial statements to third-party web apps, I designed this local tool around four practical rules:
 
-1. **Integer-Cent (`Kuruş`) Exact Accounting:** All monetary arithmetic runs in 64-bit integer `kuruş` (`12.50 TL → 1250`), preventing floating-point rounding drift across multi-month archives.
-2. **Self-Auditing Mathematical Reconciliation:**
-   * **Checking Balance Chain:** Verifies `balance[i] - balance[i-1] == amount[i]` on every row (including pairwise overdraft / KMH transitions).
-   * **Credit-Card Statement Calibration:** Calibrates variable-column PDF tables against the statement's printed `TOPLAM` and `Period Debt` anchors, assigning a verification badge (`✅ Verified`, `⚠️ Partial`, `❌ Unverified`) to every imported file.
-3. **5-Stage Double-Counting Filter:** Resolves cross-file duplicates, card refunds, inter-bank transfers (`virman/FAST/EFT`), intra-household transfers, and checking-to-credit-card bill payments (excluding a card bill payment *only* when that billing cycle's itemized card statement is loaded).
-4. **Two-Layer PII Scrubbing:** Irreversibly strips IBANs, modulo-10/11 checksum-verified Turkish National IDs (TCKN), card numbers, phones, and emails *before* rows touch SQLite, while masking household member names (`[AİLE_ÜYESİ]`) at display and report time.
-5. **Loopback-Locked Local AI Client:** Connects exclusively to `127.0.0.1` / `localhost` (Ollama / LM Studio) with environment proxies (`trust_env=False`) and HTTP redirects (`allow_redirects=False`) disabled so summaries cannot leak through external proxies.
-6. **Automated Verification:** Validated against **289 `pytest` unit and regression tests** built entirely on synthetic multi-bank statement generators.
+1. **Exact Kuruş Arithmetic:** Stores and sums amounts as integer `kuruş` rather than floating-point decimals so multi-month totals do not drift.
+2. **Automatic Statement Self-Check:** Compares parsed rows against the bank's own printed running balance and period-total lines, marking each uploaded file as `✅ Verified`, `⚠️ Partial`, or `❌ Unverified`.
+3. **Double-Counting Prevention:** Detects and separates duplicate uploads, refunds, inter-account transfers, and checking-to-credit-card debt payments so net spending reflects actual purchases.
+4. **Strict Local Privacy:** Masks sensitive identifiers (IBAN, ID, card numbers, names) before storage, connects only to `localhost` for optional local AI summaries, and is verified with automated `pytest` tests on synthetic bank data.
 
 ---
 
-> *This repository is a visual and architectural showcase. Source code is kept private and available for walkthrough upon request.*
+> *Developed for personal offline use with AI-assisted coding tools; reconciliation rules, privacy logic, and synthetic verification cases designed by me. Visual showcase only — source code is kept private.*
+```
