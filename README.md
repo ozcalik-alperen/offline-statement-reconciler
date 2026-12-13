@@ -25,4 +25,3 @@ Bank and credit-card statements come in inconsistent formats (`PDF`, `XLSX`, `.x
 ---
 
 > *Developed for personal offline use with AI-assisted coding tools; reconciliation rules, privacy logic, and synthetic verification cases designed by me. Visual showcase only — source code is kept private.*
-```
